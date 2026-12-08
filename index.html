@@ -266,38 +266,46 @@
     }
 
     // ===== البحث =====
-    function applySearch() {
-      const term = searchInput.value.toLowerCase().trim();
-      clearBtn.style.display = term ? "block" : "none";
+function applySearch() {
+  const term = searchInput.value.toLowerCase().trim();
+  clearBtn.style.display = term ? "block" : "none";
 
-      if (!term) {
-        renderBooks(allBooks);
-        return;
-      }
+  if (!term) {
+    renderBooks(allBooks);
+    return;
+  }
 
-      const filtered = allBooks.filter((b) =>
-        (b.title && b.title.toLowerCase().includes(term)) ||
-        (b.author && b.author.toLowerCase().includes(term))
-      );
-      renderBooks(filtered);
-    }
+  const filtered = allBooks.filter((b) =>
+    (b.title && b.title.toLowerCase().includes(term)) ||
+    (b.author && b.author.toLowerCase().includes(term))
+  );
+  renderBooks(filtered);
+}
 
-    searchBtn.addEventListener("click", applySearch);
+searchBtn.addEventListener("click", applySearch);
 
-    searchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        applySearch();
-      }
-    });
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    clearTimeout(searchTimeout);
+    applySearch();
+  }
+});
 
-    searchInput.addEventListener("input", applySearch);
+let searchTimeout;
+searchInput.addEventListener("input", () => {
+  clearBtn.style.display = searchInput.value.trim() ? "block" : "none";
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(applySearch, 300);
+});
 
-    clearBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      applySearch();
-      searchInput.focus();
-    });
+clearBtn.addEventListener("click", () => {
+  clearTimeout(searchTimeout);
+  searchInput.value = "";
+  applySearch();
+  searchInput.focus();
+});
+
   </script>
 </body>
 </html>
